@@ -1,0 +1,66 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Pedal.ViewModels"
+    xmlns:m="clr-namespace:Pedal.Models"
+    x:Class="Pedal.Views.BikesPage" x:Name="Root" x:DataType="vm:CampusViewModel"
+    Title="Bikes" BackgroundColor="#F3F6F1">
+    <ContentPage.Resources>
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="#153D36"/>
+            <Setter Property="FontSize" Value="16"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#12483F"/>
+            <Setter Property="TextColor" Value="White"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="MinimumHeightRequest" Value="46"/>
+        </Style>
+        <Style TargetType="Border">
+            <Setter Property="StrokeShape" Value="RoundRectangle 18"/>
+            <Setter Property="Stroke" Value="#DFE7DF"/>
+            <Setter Property="BackgroundColor" Value="White"/>
+            <Setter Property="Padding" Value="16"/>
+        </Style>
+    </ContentPage.Resources>
+    <Grid RowDefinitions="Auto,*,Auto" Padding="18,16" RowSpacing="12" MaximumWidthRequest="760">
+        <VerticalStackLayout Spacing="4">
+            <Label Text="PEDAL   /   CAMPUS" CharacterSpacing="2" FontAttributes="Bold" FontSize="12"/>
+            <Label Text="Find a bike" FontSize="30" FontAttributes="Bold"/>
+        </VerticalStackLayout>
+        <Grid Grid.Row="1" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
+            <SearchBar Placeholder="Type, station or bike code" Text="{Binding Search, Mode=TwoWay}"/>
+            <Label Grid.Row="1" IsVisible="{Binding Riding}" Text="Return your bike in My ride before renting again."/>
+            <Label Grid.Row="2" Text="{Binding Availability}" FontSize="14"/>
+            <CollectionView Grid.Row="3" ItemsSource="{Binding Bikes}" EmptyView="No matches. Try another station." IsEnabled="{Binding Ready}">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="m:Bike">
+                        <Border Margin="0,0,0,10">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                                <Image Source="{Binding Photo}" WidthRequest="90" HeightRequest="60"/>
+                                <VerticalStackLayout Grid.Column="1" VerticalOptions="Center" Spacing="5">
+                                    <Label Text="{Binding Title}" FontSize="20" FontAttributes="Bold"/>
+                                    <Label Text="{Binding Details}" FontSize="14"/>
+                                </VerticalStackLayout>
+                                <Button Grid.Column="2" Text="Rent" VerticalOptions="Center"
+                                    Command="{Binding Source={x:Reference Root}, Path=VM.RentCommand}"
+                                    CommandParameter="{Binding .}">
+                                    <Button.Triggers>
+                                        <DataTrigger TargetType="Button" Binding="{Binding Source={x:Reference Root}, Path=VM.Riding}" Value="True">
+                                            <Setter Property="IsEnabled" Value="False"/>
+                                            <Setter Property="Opacity" Value="0.4"/>
+                                        </DataTrigger>
+                                    </Button.Triggers>
+                                </Button>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </Grid>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <Label Text="{Binding Message}" FontSize="14" VerticalOptions="Center"/>
+            <ActivityIndicator Grid.Column="1" IsRunning="{Binding Busy}" Color="#12483F"/>
+            <Button Grid.Column="2" Text="Refresh" Command="{Binding RefreshCommand}" BackgroundColor="#DFEADD" TextColor="#12483F"/>
+        </Grid>
+    </Grid>
+</ContentPage>

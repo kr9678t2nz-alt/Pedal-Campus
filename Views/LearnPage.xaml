@@ -1,0 +1,42 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Pedal.ViewModels"
+    xmlns:m="clr-namespace:Pedal.Models"
+    x:Class="Pedal.Views.LearnPage" x:Name="Root" x:DataType="vm:CampusViewModel"
+    Title="Learn" BackgroundColor="#F3F6F1">
+    <ContentPage.Resources>
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="#153D36"/>
+            <Setter Property="FontSize" Value="16"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#12483F"/>
+            <Setter Property="TextColor" Value="White"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="MinimumHeightRequest" Value="46"/>
+        </Style>
+        <Style TargetType="Border">
+            <Setter Property="StrokeShape" Value="RoundRectangle 18"/>
+            <Setter Property="Stroke" Value="#DFE7DF"/>
+            <Setter Property="BackgroundColor" Value="White"/>
+            <Setter Property="Padding" Value="16"/>
+        </Style>
+    </ContentPage.Resources>
+    <Grid RowDefinitions="Auto,*,Auto" Padding="18,16" RowSpacing="12" MaximumWidthRequest="760">
+        <VerticalStackLayout Spacing="4">
+            <Label Text="PEDAL   /   CAMPUS" CharacterSpacing="2" FontAttributes="Bold" FontSize="12"/>
+            <Label Text="Before you ride" FontSize="30" FontAttributes="Bold"/>
+        </VerticalStackLayout>
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="14">
+                <Border BackgroundColor="#E1F4AD">
+                    <Label Text="Check both brakes and the tires before riding. Report faults to station staff. Park at a station, then confirm the return in My ride."/>
+                </Border>
+                <Label Text="{Binding Question}" FontSize="21" FontAttributes="Bold"/>
+                <Button Text="{Binding First}" LineBreakMode="WordWrap" Command="{Binding AnswerCommand}" CommandParameter="A"/>
+                <Button Text="{Binding Second}" LineBreakMode="WordWrap" Command="{Binding AnswerCommand}" CommandParameter="B"/>
+                <Label Text="{Binding Feedback}"/>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

@@ -1,0 +1,74 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Pedal.ViewModels"
+    xmlns:m="clr-namespace:Pedal.Models"
+    x:Class="Pedal.Views.ProfilePage" x:Name="Root" x:DataType="vm:CampusViewModel"
+    Title="Profile" BackgroundColor="#F3F6F1">
+    <ContentPage.Resources>
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="#153D36"/>
+            <Setter Property="FontSize" Value="16"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#12483F"/>
+            <Setter Property="TextColor" Value="White"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="MinimumHeightRequest" Value="46"/>
+        </Style>
+        <Style TargetType="Border">
+            <Setter Property="StrokeShape" Value="RoundRectangle 18"/>
+            <Setter Property="Stroke" Value="#DFE7DF"/>
+            <Setter Property="BackgroundColor" Value="White"/>
+            <Setter Property="Padding" Value="16"/>
+        </Style>
+    </ContentPage.Resources>
+    <Grid RowDefinitions="Auto,*,Auto" Padding="18,16" RowSpacing="12" MaximumWidthRequest="760">
+        <VerticalStackLayout Spacing="4">
+            <Label Text="PEDAL   /   CAMPUS" CharacterSpacing="2" FontAttributes="Bold" FontSize="12"/>
+            <Label Text="Student profile" FontSize="30" FontAttributes="Bold"/>
+        </VerticalStackLayout>
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="16">
+                <Border BackgroundColor="#123F3B" Padding="22">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <VerticalStackLayout VerticalOptions="Center" Spacing="6">
+                            <Label Text="BOĞAZİÇİ" TextColor="#DAFF8E" FontSize="13" CharacterSpacing="2"/>
+                            <Label Text="Campus rides" TextColor="White" FontSize="24" FontAttributes="Bold"/>
+                            <Label Text="4 stations  /  6 bikes" TextColor="White" FontSize="14"/>
+                        </VerticalStackLayout>
+                        <Image Grid.Column="1" Source="city.png" WidthRequest="104" HeightRequest="70"/>
+                    </Grid>
+                </Border>
+                <VerticalStackLayout Spacing="12">
+                    <VerticalStackLayout.Triggers>
+                        <DataTrigger TargetType="VerticalStackLayout" Binding="{Binding SignedIn}" Value="True">
+                            <Setter Property="IsVisible" Value="False"/>
+                        </DataTrigger>
+                    </VerticalStackLayout.Triggers>
+                    <Label Text="Demo student number" FontAttributes="Bold"/>
+                    <Entry Text="{Binding NumberInput, Mode=TwoWay}" Placeholder="2020000001" Keyboard="Numeric" MaxLength="10" ReturnCommand="{Binding LoginCommand}"/>
+                    <Button Text="Open profile" Command="{Binding LoginCommand}"/>
+                    <Label Text="Use a fictional 10-digit number. New profiles get 100 TL in demo credit. No university account or payment required." FontSize="14"/>
+                </VerticalStackLayout>
+                <VerticalStackLayout IsVisible="{Binding SignedIn}" Spacing="12">
+                    <Label Text="{Binding User, StringFormat='Student  ·  {0}'}"/>
+                    <Border BackgroundColor="#E1F4AD">
+                        <VerticalStackLayout Spacing="5">
+                            <Label Text="Demo balance" FontSize="14"/>
+                            <Label Text="{Binding Balance, StringFormat='{0} TL'}" FontSize="34" FontAttributes="Bold"/>
+                        </VerticalStackLayout>
+                    </Border>
+                    <Button Text="Add 100 demo TL" Command="{Binding TopUpCommand}"/>
+                    <Label Text="{Binding ActiveText}"/>
+                    <Button Text="Switch profile" Command="{Binding LogoutCommand}" BackgroundColor="#DCEAE6" TextColor="#12483F"/>
+                    <Label Text="Switching profiles keeps active rides running." FontSize="13"/>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <Label Text="{Binding Message}" FontSize="14" VerticalOptions="Center"/>
+            <ActivityIndicator Grid.Column="1" IsRunning="{Binding Busy}" Color="#12483F"/>
+            <Button Grid.Column="2" Text="Refresh" Command="{Binding RefreshCommand}" BackgroundColor="#DFEADD" TextColor="#12483F"/>
+        </Grid>
+    </Grid>
+</ContentPage>

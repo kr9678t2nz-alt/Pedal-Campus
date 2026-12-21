@@ -1,0 +1,56 @@
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:vm="clr-namespace:Pedal.ViewModels"
+    xmlns:m="clr-namespace:Pedal.Models"
+    x:Class="Pedal.Views.RidePage" x:Name="Root" x:DataType="vm:CampusViewModel"
+    Title="My ride" BackgroundColor="#F3F6F1">
+    <ContentPage.Resources>
+        <Style TargetType="Label">
+            <Setter Property="TextColor" Value="#153D36"/>
+            <Setter Property="FontSize" Value="16"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="BackgroundColor" Value="#12483F"/>
+            <Setter Property="TextColor" Value="White"/>
+            <Setter Property="CornerRadius" Value="14"/>
+            <Setter Property="MinimumHeightRequest" Value="46"/>
+        </Style>
+        <Style TargetType="Border">
+            <Setter Property="StrokeShape" Value="RoundRectangle 18"/>
+            <Setter Property="Stroke" Value="#DFE7DF"/>
+            <Setter Property="BackgroundColor" Value="White"/>
+            <Setter Property="Padding" Value="16"/>
+        </Style>
+    </ContentPage.Resources>
+    <Grid RowDefinitions="Auto,*,Auto" Padding="18,16" RowSpacing="12" MaximumWidthRequest="760">
+        <VerticalStackLayout Spacing="4">
+            <Label Text="PEDAL   /   CAMPUS" CharacterSpacing="2" FontAttributes="Bold" FontSize="12"/>
+            <Label Text="Your rental" FontSize="30" FontAttributes="Bold"/>
+        </VerticalStackLayout>
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Spacing="18">
+                <Border BackgroundColor="#E1F4AD">
+                    <Label Text="{Binding ActiveText}" FontAttributes="Bold" FontSize="19"/>
+                </Border>
+                <VerticalStackLayout Spacing="14" IsVisible="{Binding Riding}" IsEnabled="{Binding Ready}">
+                    <Border BackgroundColor="#123F3B" Padding="20">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="RIDE TIME" TextColor="#DAFF8E" FontSize="12" CharacterSpacing="2"/>
+                            <Label Text="{Binding Duration}" TextColor="White" FontSize="40" FontAttributes="Bold"/>
+                            <Label Text="{Binding Estimate}" TextColor="White"/>
+                        </VerticalStackLayout>
+                    </Border>
+                    <Label Text="Return station" FontAttributes="Bold"/>
+                    <Picker ItemsSource="{Binding Stations}" SelectedItem="{Binding Destination, Mode=TwoWay}"/>
+                    <Label Text="Each started hour is billed in full. Your ride stays active if you close the app."/>
+                    <Button Text="Confirm return" Command="{Binding ReturnBikeCommand}"/>
+                </VerticalStackLayout>
+            </VerticalStackLayout>
+        </ScrollView>
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <Label Text="{Binding Message}" FontSize="14" VerticalOptions="Center"/>
+            <ActivityIndicator Grid.Column="1" IsRunning="{Binding Busy}" Color="#12483F"/>
+            <Button Grid.Column="2" Text="Refresh" Command="{Binding RefreshCommand}" BackgroundColor="#DFEADD" TextColor="#12483F"/>
+        </Grid>
+    </Grid>
+</ContentPage>
