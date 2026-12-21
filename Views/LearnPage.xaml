@@ -25,17 +25,54 @@
     <Grid RowDefinitions="Auto,*,Auto" Padding="18,16" RowSpacing="12" MaximumWidthRequest="760">
         <VerticalStackLayout Spacing="4">
             <Label Text="PEDAL   /   CAMPUS" CharacterSpacing="2" FontAttributes="Bold" FontSize="12"/>
-            <Label Text="Before you ride" FontSize="30" FontAttributes="Bold"/>
+            <Label Text="Ride safety" FontSize="30" FontAttributes="Bold"/>
         </VerticalStackLayout>
         <ScrollView Grid.Row="1">
-            <VerticalStackLayout Spacing="14">
-                <Border BackgroundColor="#E1F4AD">
-                    <Label Text="Check both brakes and the tires before riding. Report faults to station staff. Park at a station, then confirm the return in My ride."/>
-                </Border>
-                <Label Text="{Binding Question}" FontSize="21" FontAttributes="Bold"/>
-                <Button Text="{Binding First}" LineBreakMode="WordWrap" Command="{Binding AnswerCommand}" CommandParameter="A"/>
-                <Button Text="{Binding Second}" LineBreakMode="WordWrap" Command="{Binding AnswerCommand}" CommandParameter="B"/>
-                <Label Text="{Binding Feedback}"/>
+            <VerticalStackLayout Spacing="12" Padding="0,0,10,10">
+                <Label Text="Open a demo profile in Profile to start the quiz.">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label" Binding="{Binding SignedIn}" Value="True">
+                            <Setter Property="IsVisible" Value="False"/>
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+                <VerticalStackLayout IsVisible="{Binding SignedIn}" Spacing="12">
+                    <VerticalStackLayout IsVisible="{Binding ShowStart}" Spacing="12">
+                        <Border BackgroundColor="#123F3B" Padding="20">
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="CAMPUS CYCLING   /   10 QUESTIONS" FontSize="12" TextColor="#DAFF8E" CharacterSpacing="1"/>
+                                <Label Text="{Binding Report}" TextColor="White" FontSize="23" FontAttributes="Bold"/>
+                                <Label Text="{Binding Reward}" TextColor="White"/>
+                            </VerticalStackLayout>
+                        </Border>
+                        <Button Text="Start quiz" Command="{Binding StartQuizCommand}"/>
+                        <Border>
+                            <VerticalStackLayout Spacing="8">
+                                <Label Text="Before you ride" FontSize="19" FontAttributes="Bold"/>
+                                <Label Text="Choose a bike and helmet that fit. Test both brakes. Secure your bag and tuck away loose laces."/>
+                                <Label Text="Choose quieter routes. At night use a white front light and a red rear light. Keep clear of parked car doors, signal before turning and stop safely to use your phone."/>
+                            </VerticalStackLayout>
+                        </Border>
+                        <Label Text="Last five attempts" FontAttributes="Bold"/>
+                        <Label Text="{Binding Results}" LineHeight="1.4"/>
+                    </VerticalStackLayout>
+                    <VerticalStackLayout IsVisible="{Binding InQuiz}" Spacing="12">
+                        <Label Text="{Binding StepText}" FontAttributes="Bold"/>
+                        <ProgressBar Progress="{Binding Progress}" ProgressColor="#08765C"/>
+                        <Label Text="{Binding Question}" FontSize="22" FontAttributes="Bold"/>
+                        <VerticalStackLayout IsVisible="{Binding Choosing}" Spacing="10">
+                            <Button Text="{Binding First}" LineBreakMode="WordWrap" Command="{Binding AnswerCommand}" CommandParameter="A"/>
+                            <Button Text="{Binding Second}" LineBreakMode="WordWrap" Command="{Binding AnswerCommand}" CommandParameter="B"/>
+                        </VerticalStackLayout>
+                        <VerticalStackLayout IsVisible="{Binding Answered}" Spacing="12">
+                            <Border BackgroundColor="#E1F4AD">
+                                <Label Text="{Binding Feedback}"/>
+                            </Border>
+                            <Button Text="{Binding NextText}" Command="{Binding NextCommand}"/>
+                        </VerticalStackLayout>
+                    </VerticalStackLayout>
+                    <ActivityIndicator IsRunning="{Binding Busy}" IsVisible="{Binding Busy}"/>
+                </VerticalStackLayout>
             </VerticalStackLayout>
         </ScrollView>
     </Grid>

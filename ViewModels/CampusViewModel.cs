@@ -60,6 +60,7 @@ public partial class CampusViewModel(IRideStore store) : ObservableObject
     [RelayCommand] private void Logout()
     {
         if (Busy) return;
+        ResetQuiz(); 
         User = NumberInput = Message = Search = "";
         current = null;
         SignedIn = Riding = Ready = false;
@@ -101,6 +102,7 @@ public partial class CampusViewModel(IRideStore store) : ObservableObject
             if (User.Length > 0)
             {
                 Balance = (await store.AccountAsync(User)).Balance;
+                await LoadScoresAsync();
                 SignedIn = true;
             }
             foreach (var parking in await store.ParkingAsync())
@@ -152,38 +154,4 @@ public partial class CampusViewModel(IRideStore store) : ObservableObject
         return RunAsync(() => store.DeleteAsync(ride.Id, User), "Removed from local history.");
     }
 
-    [ObservableProperty] private string feedback = "";
-    [ObservableProperty] private string question = "A brake fails your check. What should you do?";
-    [ObservableProperty] private string first = "Ride slowly to class";
-    [ObservableProperty] private string second = "Report it and choose another bike";
-    private int step;
-    [RelayCommand] private void Answer(string choice)
-    {
-        if (step == 0 && choice == "B")
-        {
-            step = 1;
-            Feedback = "Correct. Both brakes must work.";
-            Question = "Your bike is parked. When is the rental complete?";
-            First = "After confirming the return in the app";
-            Second = "When I close the app";
-        }
-        else if (step == 1 && choice == "A")
-        {
-            Feedback = "2/2 completed. Closing the app keeps the rental active.";
-            Question = "Ready to ride";
-            First = "Try again";
-            Second = "Review lesson";
-            step = 2;
-        }
-        else if (step == 2)
-        {
-            step = 0;
-            Question = "A brake fails your check. What should you do?";
-            First = "Ride slowly to class";
-            Second = "Report it and choose another bike";
-            Feedback = choice == "A" ? "" : "Check both brakes and confirm every return.";
-        }
-        else Feedback = step == 0 ? "A faulty brake needs repair. Try again." :
-            "The app remembers open rides. Try again.";
-    }
 }

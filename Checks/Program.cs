@@ -40,6 +40,37 @@ Check(vm.Bikes.Single(b=>b.Code==bike.Code).Station=="Hisar");
 await vm.TopUpCommand.ExecuteAsync(null);
 Check(vm.Balance==155);
 vm.LogoutCommand.Execute(null); await Login("2020000002"); Check(vm.Balance==100 && vm.History.Count==0);
-vm.AnswerCommand.Execute("B"); vm.AnswerCommand.Execute("A");
-Check(vm.Feedback.StartsWith("2/2"));
-Console.WriteLine("PASS");
+var key = Pedal.Models.SafetyQuiz.NewRound().ToDictionary(q => q.Prompt, q => q.Correct);
+async Task TakeQuiz(int score)
+{
+    vm.StartQuizCommand.Execute(null);
+    var questions = new HashSet<string>();
+    for (int i = 0; i < 10; i++)
+    {
+        Check(vm.Choosing && questions.Add(vm.Question));
+        bool chooseA = (vm.First == key[vm.Question]) == (i < score);
+        vm.AnswerCommand.Execute(chooseA ? "A" : "B");
+        vm.AnswerCommand.Execute("B");
+        Check(vm.Answered && !vm.Choosing && vm.Feedback.Length > 0);
+        await vm.NextCommand.ExecuteAsync(null);
+    }
+    Check(vm.Report.Contains($"{score*10}%") && !vm.InQuiz);
+}
+await TakeQuiz(7); Check(vm.Balance==100);
+await TakeQuiz(8); Check(vm.Balance==125);
+await TakeQuiz(10); Check(vm.Balance==125);
+var saved = await store.ResultsAsync(vm.User);
+Check(saved.Count==3 && saved.Sum(a=>a.Credit)==25);
+await store.SaveQuizAsync(vm.User,saved[0].Token,10);
+Check((await store.ResultsAsync(vm.User)).Count==3);
+vm.StartQuizCommand.Execute(null);
+vm.LogoutCommand.Execute(null);
+Check(vm.Results=="" && !vm.InQuiz);
+await Login("2020000001");
+Check(vm.Results=="No attempts yet.");
+await TakeQuiz(10); Check(vm.Balance==180);
+await new SQLite.SQLiteAsyncConnection(path).CloseAsync();
+vm=new CampusViewModel(new RideStore(path));
+await Login("2020000002");
+Check(vm.Balance==125 && vm.Results.Contains("Attempts: 3"));
+Console.WriteLine("PASS: rentals, profiles, scores, single reward, retry, persistence");
