@@ -4,6 +4,8 @@ namespace Pedal.Services;
 
 public interface IRideStore
 {
+    Task<List<QuizAttempt>> ResultsAsync(string number);
+    Task SaveQuizAsync(string number, string token, int score);
     Task<Student> AccountAsync(string number, bool topUp = false);
     Task<List<Ride>> ReadAsync();
     Task<List<Parking>> ParkingAsync();
@@ -21,6 +23,7 @@ public sealed class RideStore(string path) : IRideStore
         await db.CreateTableAsync<Ride>();
         await db.CreateTableAsync<Parking>();
         await db.CreateTableAsync<Student>();
+        await db.CreateTableAsync<QuizAttempt>();
         return db;
     }
 
@@ -77,5 +80,31 @@ public sealed class RideStore(string path) : IRideStore
     {
         var db = await OpenAsync();
         await db.ExecuteAsync("DELETE FROM Ride WHERE Id = ? AND [End] IS NOT NULL AND Owner = ?", id, number);
+    }
+
+    public async Task<List<QuizAttempt>> ResultsAsync(string number) =>
+        await (await OpenAsync()).Table<QuizAttempt>().Where(a => a.Owner == number)
+            .OrderByDescending(a => a.Completed).ToListAsync();
+
+    public async Task SaveQuizAsync(string number, string token, int score)
+    {
+        if (score is < 0 or > 10) throw new ArgumentOutOfRangeException(nameof(score));
+        var db = await OpenAsync();
+        // A repeated save after a lost response must not create another attempt.
+        await db.RunInTransactionAsync(tx =>
+        {
+            if (tx.Find<QuizAttempt>(token) != null) return;
+            var account = tx.Get<Student>(number);
+            bool alreadyPaid = tx.Table<QuizAttempt>()
+                .Where(a => a.Owner == number && a.Credit > 0).Count() > 0;
+            int bonus = score >= SafetyQuiz.Pass && !alreadyPaid ? SafetyQuiz.Bonus : 0;
+            if (bonus > 0)
+            {
+                account.Balance += bonus;
+                tx.Update(account);
+            }
+            tx.Insert(new QuizAttempt { Owner = number, Token = token, Score = score,
+                Credit = bonus, Completed = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() });
+        });
     }
 }
